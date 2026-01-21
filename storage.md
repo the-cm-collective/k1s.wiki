@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 ## Storage (PV-lite)
 
 Use `spec.storage` to declare named persistent volumes for an app. The controller

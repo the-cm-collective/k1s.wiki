@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # Kubernetes Compliance
 
 This page summarizes our current Kubernetes spec compliance for exported manifests.

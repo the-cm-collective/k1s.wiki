@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # End-to-End Guide
 
 This guide walks an engineer through full system operation on a single host: boot the controller, apply all example manifests, observe readiness/liveness, ingress, storage, rollouts, run portability checks, export K8s YAML, and clean up. Every command below is runnable as-is on a dev machine.

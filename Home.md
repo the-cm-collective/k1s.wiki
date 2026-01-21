@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # k1s Documentation
 
 Guides, labs, and reference for building, operating, and observing k1s clusters.

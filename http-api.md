@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # HTTP API Reference
 
 The controller exposes an HTTP API when started with `--metrics-port PORT`.

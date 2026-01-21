@@ -1,34 +1,5 @@
-<div class="hero">
-  <div class="hero-brand">
-    <div class="hero-logo-row">
-      <img src="static/k1s-logo-horizontal.png" alt="k1s logo" class="hero-logo" />
-      <span class="hero-pill">Onboarding</span>
-    </div>
-    <h1>Start Here: k1s Onboarding</h1>
-    <p class="hero-tagline">From fresh clone to running demo in minutes. k1s keeps the control plane light, the UI live, and the YAML close to Kubernetes.</p>
-    
-  </div>
-  <div class="hero-actions">
-    <div class="hero-card">
-      <h2>Zero-to-Labs</h2>
-      <p>Provision docs, API, dashboard, and sample apps in one shot.</p>
-      <pre><code>make demo</code></pre>
-    </div>
-    <div class="hero-card">
-      <h2>Manual Quickstart</h2>
-      <p>Install editable, start the controller, then apply echo.</p>
-      <pre><code>make install</code></pre>
-      <pre><code>make loop</code></pre>
-    </div>
-    <div class="hero-card">
-      <h2>Key CLI Checks</h2>
-      <ul>
-        <li><code>make apply-sample</code></li>
-        <li><code>make status-sample</code></li>
-        <li><code>make logs-sample</code></li>
-      </ul>
-    </div>
-  </div>
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
 </div>
 
 This single page gets a new contributor or user from a fresh clone to a running demo, with pointers to the most useful docs and commands.

@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # Chapter 01 - Desired State and Reconciliation Loops
 
 ## Concept

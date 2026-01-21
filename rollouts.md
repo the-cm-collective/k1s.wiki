@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 ## Rollout Policy
 
 Apps can specify a rollout policy to influence how replicas are created and how

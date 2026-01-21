@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # Memory Overhead Benchmarks
 
 This guide describes how to profile and compare memory overhead for k1s versus k3s on a single host.

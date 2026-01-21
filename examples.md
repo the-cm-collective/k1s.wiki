@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # Demos & Examples
 
 This guide summarizes the demo modes and example manifests available in `specs/examples/`.

@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # Chapter 03 - Scheduling and Placement (Where Work Runs)
 
 ## Concept

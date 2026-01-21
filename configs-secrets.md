@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 ## Configs and Secrets
 
 This page explains how k1s projects values from configs and sealed secrets into

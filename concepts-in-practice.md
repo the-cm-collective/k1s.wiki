@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+</div>
+
 # Concepts in Practice
 
 Hands-on, chapterized walkthroughs for k1s orchestration concepts, mapped to Kubernetes equivalents.
