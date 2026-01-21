@@ -26,7 +26,7 @@ Podman Quickstart (recommended)
 Start Controller
 - Polling loop with metrics and watch (if watchdog installed):
   - `python -m ae.controller --loop --watch --specs specs/ --metrics-port 9108`
-  - UI: `http://127.0.0.1:9108` → status, docs, metrics.
+  - UI: `http://127.0.0.1:9108` -> status, docs, metrics.
 
 Conventions
 - All sample manifests live in `specs/examples/`.

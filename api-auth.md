@@ -49,8 +49,8 @@ Registry Auth (private images)
 - Custom registry:
   - `ae registry login custom --registry registry.example.com --username user --password secret`
 
-Refreshing short‑lived tokens
-- Some providers issue short‑lived credentials (GCR/ECR). Refresh any saved hosts with:
+Refreshing short-lived tokens
+- Some providers issue short-lived credentials (GCR/ECR). Refresh any saved hosts with:
   - `ae registry refresh` (all supported providers)
   - `ae registry refresh --provider gcr`
   - `ae registry refresh --provider ecr`

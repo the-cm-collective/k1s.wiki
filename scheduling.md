@@ -23,11 +23,11 @@ Verbose output shows replica IDs, chosen nodes/endpoints, storage bindings, and 
 
 ### Spec knobs that affect placement
 
-- `spec.nodeSelector` — must match node labels.
-- `spec.tolerations[]` — must tolerate taints.
-- `spec.topologySpreadConstraints[]` — best-effort balancing by `topologyKey`.
-- `spec.affinity` and `spec.priorityClassName` — stored/exported; affinity is a soft hint for the scheduler today.
-- `spec.storage[]` — enables storage pinning to a single node.
+- `spec.nodeSelector` -- must match node labels.
+- `spec.tolerations[]` -- must tolerate taints.
+- `spec.topologySpreadConstraints[]` -- best-effort balancing by `topologyKey`.
+- `spec.affinity` and `spec.priorityClassName` -- stored/exported; affinity is a soft hint for the scheduler today.
+- `spec.storage[]` -- enables storage pinning to a single node.
 
 ### K8s Export
 

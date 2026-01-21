@@ -28,7 +28,7 @@ Note
 
 ### Configs & Secrets Demo (echo)
 
-- Shows `configRefs` and `secretRefs` → env and file projections.
+- Shows `configRefs` and `secretRefs` -> env and file projections.
 - Files: `configs/app-config.yaml`, `specs/examples/demo-secret.sops.yaml`
 - Command:
   - `./scripts/init_demo.sh --with-secrets-env --demo-configs -y`
@@ -42,7 +42,7 @@ Note
   - `./scripts/init_demo.sh --demo-echo-mr -y`
   - `make demo ARGS="--demo-echo-mr -y -d"`
 
-### Multi‑Port Echo (echo-multi)
+### Multi-Port Echo (echo-multi)
 
 - Demonstrates a Service with multiple ports (HTTP + metrics) and readiness bound to the HTTP port. Ingress routes to the `http` port.
 - File: `specs/examples/echo-multiport.yaml`
@@ -90,17 +90,17 @@ Note
 
 ### Helpful Flags & Targets
 
-- `-d, --debug` — attach logs for controller, caddy, prometheus, and site changes.
-- `--with-secrets-env` — export `AE_ALLOW_PLAINTEXT_SECRETS=1` and `SOPS_AGE_KEY_FILE=~/.config/ae/keys.txt` for the demo session.
-- `--down -y` — tear down: `./scripts/init_demo.sh --down -y`
-- `make demo-help` — print demo script usage
-- `make demo-down` — tear down demo
-- `make integ-test` — run integration tests (set `AE_INTEG_RUNTIME=podman` or `docker`)
+- `-d, --debug` -- attach logs for controller, caddy, prometheus, and site changes.
+- `--with-secrets-env` -- export `AE_ALLOW_PLAINTEXT_SECRETS=1` and `SOPS_AGE_KEY_FILE=~/.config/ae/keys.txt` for the demo session.
+- `--down -y` -- tear down: `./scripts/init_demo.sh --down -y`
+- `make demo-help` -- print demo script usage
+- `make demo-down` -- tear down demo
+- `make integ-test` -- run integration tests (set `AE_INTEG_RUNTIME=podman` or `docker`)
 
 ### Notes
 
 - Caddy HTTP: `:8888`, HTTPS: `:8443`.
-- Hosts entries (added with `-y`): `blue|green|echo-mr|docs|api.home.arpa` → `127.0.0.1`.
+- Hosts entries (added with `-y`): `blue|green|echo-mr|docs|api.home.arpa` -> `127.0.0.1`.
   - Also: `echo-hardened.home.arpa` when running the hardened demo.
   - Dashboard lives under the API host: `https://api.home.arpa:8443/dashboard` (or `http://127.0.0.1:9108/dashboard` directly).
 - Health checks are disabled by default for compatibility; enable with `AE_CADDY_ACTIVE_HEALTH=1` if your Caddy supports the directive.

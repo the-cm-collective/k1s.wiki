@@ -3,7 +3,7 @@
 Guides, labs, and reference for building, operating, and observing k1s clusters.
 
 ## Getting Started
-- [or](start-here)
+- [Start Here](start-here)
 - [k1s Overview](overview)
 - [k1s Concepts](concepts)
 
@@ -15,14 +15,14 @@ Guides, labs, and reference for building, operating, and observing k1s clusters.
 ## Reference
 - [k1s Architecture and Technical Reference](architecture)
 - [HTTP API Reference](http-api)
-- [Ingress](ingress)
-- [Api Auth](api-auth)
+- [Ingress Guide (Caddy)](ingress)
+- [API Auth and Mutations](api-auth)
 - [API Shim Compatibility Matrix (2026-01-16)](apishim-compatibility-matrix)
-- [Configs Secrets](configs-secrets)
-- [or](rollouts)
-- [Storage](storage)
+- [Configs and Secrets](configs-secrets)
+- [Rollout Policy](rollouts)
+- [Storage (PV-lite)](storage)
 - [Observability](observability)
-- [Scheduling](scheduling)
+- [Scheduling & Placement](scheduling)
 - [Kubernetes Compliance](k8s-compliance)
 
 ## Benchmarks

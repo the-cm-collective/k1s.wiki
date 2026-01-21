@@ -12,15 +12,15 @@ What we measure
 - Processes (PSS/RSS/USS) via `/proc/<pid>/smaps_rollup` and `/proc/<pid>/status`:
   - k1s: `python -m ae.controller`, ingress proxy (Caddy), Docker/Podman runtime processes.
   - k3s: `k3s`, `containerd`, `coredns`, ingress controller (Traefik if enabled).
-- Containers (cgroups): `memory.current` for each container cgroup via the container PID (split into app vs non‑app based on labels/names).
+- Containers (cgroups): `memory.current` for each container cgroup via the container PID (split into app vs non-app based on labels/names).
 - Host services (cgroups): sum of `memory.current` for leaf cgroups under `system.slice` plus `init.scope` (cgroup v2), excluding `user.slice` entirely. This avoids parent+child double counting.
 
 Outputs
-- `snapshots/<label>/<timestamp>/raw/*`: raw text and JSON (ps, free, vmstat, smaps_rollup, docker/podman inspect, per‑container memory CSV).
+- `snapshots/<label>/<timestamp>/raw/*`: raw text and JSON (ps, free, vmstat, smaps_rollup, docker/podman inspect, per-container memory CSV).
 - `summary.json`: totals and breakdowns for processes, container cgroups, host system cgroups, and MemAvailable before/after from `free -b`.
-- `summary.csv`: one‑line rollup: total PSS, control‑plane PSS, app/system container bytes, host system cgroup bytes.
+- `summary.csv`: one-line rollup: total PSS, control-plane PSS, app/system container bytes, host system cgroup bytes.
 - `combined/combined.{json,csv}`: merged rollups across labels (for charts and reports).
-- `charts/*.png`: control‑plane/system charts and per‑pod overhead plots.
+- `charts/*.png`: control-plane/system charts and per-pod overhead plots.
 
 Quick start
 1) Take a snapshot (k1s):
@@ -57,14 +57,14 @@ Tips for consistency
 - CI or advanced users can bypass safety checks by setting `SKIP_GUARDS=1` in the environment.
 
 OCI runtime note
-- Using Podman (`AE_RUNTIME_BACKEND=podman`) typically reduces idle control‑plane footprint on long‑lived hosts compared to Docker. Keep the runtime consistent across runs when comparing results.
+- Using Podman (`AE_RUNTIME_BACKEND=podman`) typically reduces idle control-plane footprint on long-lived hosts compared to Docker. Keep the runtime consistent across runs when comparing results.
 
 Interpreting results
-- Process PSS approximates unique+fair‑share memory for control‑plane processes.
-- Container `memory.current` shows cgroup‑resident memory per container (includes cache); we split into app vs non‑app containers.
+- Process PSS approximates unique+fair-share memory for control-plane processes.
+- Container `memory.current` shows cgroup-resident memory per container (includes cache); we split into app vs non-app containers.
 - Host system cgroups reflects only OS services under `system.slice` and `init.scope` (excludes user/container trees), summed over leaf cgroups to avoid double counting.
-- Per‑pod app footprint (rough) ≈ app_container_bytes / pod_count.
-- MemAvailable Δ validates totals at the kernel level: `delta = MemAvailable(before) − MemAvailable(after)` for the snapshot window. Small negatives are clamped to 0.
+- Per-pod app footprint (rough) ~= app_container_bytes / pod_count.
+- MemAvailable Delta validates totals at the kernel level: `delta = MemAvailable(before) - MemAvailable(after)` for the snapshot window. Small negatives are clamped to 0.
 
 Limitations
 - cgroup paths vary across distros; the snapshotter falls back gracefully.
@@ -131,7 +131,7 @@ Backfill just the latest label
 ```
 make bench-mem-backfill-oci-latest REBUILD_DOCS=1
 ```
-- Picks the most recently modified label directory under `snapshots/` and runs the same backfill → recombine → charts (and docs) sequence. Pass `OCI=crun` to override detection if desired.
+- Picks the most recently modified label directory under `snapshots/` and runs the same backfill -> recombine -> charts (and docs) sequence. Pass `OCI=crun` to override detection if desired.
 
 Automate a small matrix (k3s via k3d)
 - Create cluster and expose ports 80/443 for Traefik:
@@ -197,14 +197,14 @@ make bench-mem-e2e-k3s LABEL_SUITE=baseline MANIFEST=specs/examples/k3s-echo.yam
 - After run
 - Combined table: `combined/combined.csv` and `combined/combined.json`.
   - Charts: `charts/control_plane_pss.png`, `charts/system_cgroups.png`, `charts/per_pod_overhead.png`.
-- Docs page `benchmarks.html` auto-appends a “Latest Benchmarks (Auto)” section from `combined/combined.csv`.
+- Docs page `benchmarks.html` auto-appends a "Latest Benchmarks (Auto)" section from `combined/combined.csv`.
 
 ## Automated Prep/Teardown
 
 The helper scripts `scripts/bench/bench_env_prep.sh` and `scripts/bench/bench_env_teardown.sh` power both `make bench-mem-e2e-all` and `make bench-mem-e2e-minimal`:
 
 - Prep copies `specs/` into `state/bench-env/specs/`, removes every App manifest except the allowlist, and leaves shared configs/secrets intact so relative `configRefs` still work.
-- A dedicated controller (log + pid under `state/bench-env/`) watches only that sandbox, so background demos or labs can’t steal ports or replicas.
+- A dedicated controller (log + pid under `state/bench-env/`) watches only that sandbox, so background demos or labs can't steal ports or replicas.
 - The scripts set `AE_SPECS_DIR`, `AE_STATE_DB`, `AE_CADDY_DIR`, and the primary manifest/app name in an env file; each benchmark stage sources it before calling `run_matrix.sh`/`run_rollout_k1s.sh`.
 - Teardown stops the sandbox controller and deletes `state/bench-env/` unless you set `BENCH_KEEP_ENV=1` to inspect artifacts.
 - If rootful Podman containers with the `ae.app` label are still running, prep lists them and asks whether to remove them (set `BENCH_AUTOCLEAN_PODMAN=1` to auto-approve in CI, or `=0` to refuse). This prevents stray demos from holding ports like 18080.

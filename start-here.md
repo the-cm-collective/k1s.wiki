@@ -46,10 +46,10 @@ Terminology: k1s "Apps" are Deployment-like workloads; replicas map to Pods; Ser
 - Optional (for ingress/docs via Caddy and Prometheus): `docker compose` or `podman compose`
 - Optional (for multi-node lab): two Linux hosts/VMs with WireGuard tools and rootful networking
 
-## Option A — Zero‑to‑Demo (automated)
+## Option A -- Zero-to-Demo (automated)
 This script provisions a local demo stack, serves docs, starts the controller API, and applies sample workloads (Apps).
 
-1) Run the demo initializer (adds hosts; Ctrl‑C safe):
+1) Run the demo initializer (adds hosts; Ctrl-C safe):
 ```
 ./scripts/init_demo.sh --demo-standard -y -d
 # or
@@ -95,7 +95,7 @@ Tips
   ```
   Or run with `AE_USE_REGISTRY_CACHE=0`.
 
-## Option B — Manual Quickstart (hands‑on)
+## Option B -- Manual Quickstart (hands-on)
 Follow this if you want to see each moving part.
 
 1) Install the package (editable dev mode):
@@ -124,7 +124,7 @@ python -m ae.cli logs echo --tail 50
 ```
    - Samples live under: `specs/examples/`
 
-5) Kubectl‑like wrapper (optional):
+5) Kubectl-like wrapper (optional):
 ```
 k1s get apps
 k1s get pods
@@ -231,7 +231,7 @@ Images and containers
 - `make docker-build-controller`: build controller image (ops/images/controller.Dockerfile).
 - `make docker-run-controller`: run controller container with specs/state mounts.
 
-## Option C — Multi-node Lab (controller + worker)
+## Option C -- Multi-node Lab (controller + worker)
 Use this when you want to validate the overlay Service VIP path and scheduler on two hosts.
 
 1) Controller (host A):
@@ -289,7 +289,7 @@ ae --server http://<controller-ip>:9108 --token $AE_API_READ_TOKEN status
 Details: `README.md:67` and token management in `docs/ops/runbook.md:1`.
 
 ## Documentation Map (most useful first)
-- High‑level overview: `docs/getting-started/overview.md:1`
+- High-level overview: `docs/getting-started/overview.md:1`
 - Operations runbook: `docs/ops/runbook.md:1`
 - HTTP API reference: `docs/reference/http-api.md:1`
 - Kubernetes API shim compatibility: `docs/reference/apishim-compatibility-matrix.md:1`
@@ -307,13 +307,13 @@ Details: `README.md:67` and token management in `docs/ops/runbook.md:1`.
 - Dev stack compose: `ops/dev/docker-compose.yaml:1`
 
 ## Troubleshooting
-- If Caddy HTTPS ports 8443/8888 are busy, the demo auto‑picks free ports and prints them.
+- If Caddy HTTPS ports 8443/8888 are busy, the demo auto-picks free ports and prints them.
 - To rebuild docs locally: `make docs` (builder at `docs/build_docs.py:1`).
 - Teardown demo: `./scripts/init_demo.sh --down -y` or `make demo-down`.
 - Reset demo state: `./scripts/init_demo.sh --reset` or `make demo-reset`.
 
 Happy shipping!
-Want a stricter baseline? Try the hardened demo (non‑root, read‑only, startup/liveness, PDB, PSA labels, NP default‑deny):
+Want a stricter baseline? Try the hardened demo (non-root, read-only, startup/liveness, PDB, PSA labels, NP default-deny):
 ```
 ./scripts/init_demo.sh --demo-hardened -y -d
 # or

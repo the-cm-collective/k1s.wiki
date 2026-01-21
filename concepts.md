@@ -53,7 +53,7 @@ The controller compares the desired state from specs to the observed state (SQLi
 
 ## Status
 
-Per‑app aggregate status is one of:
+Per-app aggregate status is one of:
 
 - ready: all desired replicas are ready
 - progressing: desired count is live but not yet all ready
@@ -98,8 +98,8 @@ ae rollback myapp --to 3
 
 ## Resources & Volumes
 
-- CPU/memory limits map to engine flags (Docker nano_cpus; Podman/Docker `--cpus`, memory quantities → bytes).
-- Volumes map to hostPath → bind mount (ro/rw). `spec.storage` creates named engine volumes per app.
+- CPU/memory limits map to engine flags (Docker nano_cpus; Podman/Docker `--cpus`, memory quantities -> bytes).
+- Volumes map to hostPath -> bind mount (ro/rw). `spec.storage` creates named engine volumes per app.
 - Storage volumes are bound to the node that first creates them; scheduler pins retained volumes to that node.
 
 ## Ingress
@@ -110,7 +110,7 @@ In multi-node runs, ingress prefers Service VIPs supplied by the overlay provide
 
 ## HTTP API
 
-Read‑only status/metrics/events published at:
+Read-only status/metrics/events published at:
 
 - `/metrics`, `/status`, `/status/<app>`, `/events/<app>`
 - `/nodes` for node inventory + heartbeat staleness

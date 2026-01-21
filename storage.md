@@ -1,7 +1,7 @@
 ## Storage (PV-lite)
 
 Use `spec.storage` to declare named persistent volumes for an app. The controller
-creates a container‑engine named volume per entry and mounts it into the container.
+creates a container-engine named volume per entry and mounts it into the container.
 
 ### Spec
 

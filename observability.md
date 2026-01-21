@@ -18,11 +18,11 @@ Prometheus-style text at `/metrics` includes aggregated gauges and labeled serie
   - `ae_replica_ready{app="<name>",replica="<id>"}` 0/1
 
 API shim (when enabled)
-- `apishim_watchers{group,version,resource,namespace}` — active watch streams
-- `apishim_watch_queue_depth{...}` — queue depth per watch key
-- `apishim_watch_events_enqueued_total{...}` / `_dropped_total{...}` — backpressure counters
-- `apishim_watch_broadcasts_total{...}` — publish attempts per watch key
-- `apishim_store_backend_info{backend="sqlite|postgres"}` — storage backend in use
+- `apishim_watchers{group,version,resource,namespace}` -- active watch streams
+- `apishim_watch_queue_depth{...}` -- queue depth per watch key
+- `apishim_watch_events_enqueued_total{...}` / `_dropped_total{...}` -- backpressure counters
+- `apishim_watch_broadcasts_total{...}` -- publish attempts per watch key
+- `apishim_store_backend_info{backend="sqlite|postgres"}` -- storage backend in use
 - For HA shims on Postgres, the same metrics surface on each instance (shared store, per-process queues).
 
 ### Logs Endpoint
@@ -42,14 +42,14 @@ Remote CLI example:
 ae --server http://<ip>:9108 --token readtoken logs echo --tail 100
 ```
 
-See `docs/ops/runbook.md` for the “Remote CLI over LAN” section and auth token setup.
+See `docs/ops/runbook.md` for the "Remote CLI over LAN" section and auth token setup.
 
 
 ### Grafana Examples
 
 - Import the example dashboards/panels using a Prometheus data source (uid `PROM` in examples):
-  - `docs/grafana/controller-health.json` — stat + timeseries for controller health
-  - `docs/grafana/apps-overview.json` — per-app readiness time series and status table
+  - `docs/grafana/controller-health.json` -- stat + timeseries for controller health
+  - `docs/grafana/apps-overview.json` -- per-app readiness time series and status table
 
 You can also embed a single panel JSON (e.g., stat showing ready apps):
 
@@ -75,10 +75,10 @@ You can also embed a single panel JSON (e.g., stat showing ready apps):
   - Nodes: Ready/stale counts plus table of node status/cordon
   - Ingress: configured site blocks and existence flag
   - Services: declared `service.port`/`targetPort` per app and VIP/provider info
-  - Storage: container‑engine named volumes created for apps (PV‑lite)
+  - Storage: container-engine named volumes created for apps (PV-lite)
   - RBAC: shows whether mutations are enabled and tokens are configured (never reveals secrets)
 
-- Per‑app details now include:
+- Per-app details now include:
   - Service mapping, count of secret refs, and declared storage volumes (from the manifest)
 
 ### System API

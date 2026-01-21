@@ -1,7 +1,7 @@
 ## Configs and Secrets
 
 This page explains how k1s projects values from configs and sealed secrets into
-containers — as environment variables and (optionally) as files.
+containers -- as environment variables and (optionally) as files.
 
 ### Merge Order
 - `configRefs` < `secretRefs` < `spec.env`
@@ -72,8 +72,8 @@ Inside the container this produces, for example:
 - `/var/run/ae/config/<app>/secret/token`
 
 ### CLI Helpers
-- `ae config validate -f configs/app-config.yaml` — list top-level keys.
-- `ae secret validate -f specs/examples/demo-secret.sops.yaml` — list decrypted keys.
+- `ae config validate -f configs/app-config.yaml` -- list top-level keys.
+- `ae secret validate -f specs/examples/demo-secret.sops.yaml` -- list decrypted keys.
 
 ### Notes
 - For production, use SOPS/age and keep plaintext disabled (do not set `AE_ALLOW_PLAINTEXT_SECRETS`).

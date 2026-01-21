@@ -14,7 +14,7 @@ spec:
     pause: true|false                       # pause rollout without changing runtime
     # canary options
     weight: 1                               # bias first upstream Nx in ingress (canary)
-    auto: { start: 1, step: 2, intervalSeconds: 60, max: 10 }  # controller‑tracked ramp
+    auto: { start: 1, step: 2, intervalSeconds: 60, max: 10 }  # controller-tracked ramp
 ```
 
 ### Semantics
@@ -40,7 +40,7 @@ spec:
 
 ### Routing Bias
 
-Ingress uses a “prefer first” policy by default. The controller writes the new revision
+Ingress uses a "prefer first" policy by default. The controller writes the new revision
 endpoints first, so traffic prefers the new revision as soon as it becomes ready; old
 replicas are removed once readiness satisfies the policy. For canary rollouts, use
 `rollout.weight` (and optional `rollout.auto`) to bias and ramp traffic.

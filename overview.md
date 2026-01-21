@@ -1,32 +1,32 @@
 # k1s Overview
 
-k1s is a small, multi‑node application engine that now supports a controller + worker agents, Service VIPs over an overlay network, and a Kubernetes‑compatible API shim. You can declare apps in YAML, run them on one or more hosts (Podman preferred; Docker supported), and expose them through Caddy or your own proxy while keeping resource usage low.
+k1s is a small, multi-node application engine that now supports a controller + worker agents, Service VIPs over an overlay network, and a Kubernetes-compatible API shim. You can declare apps in YAML, run them on one or more hosts (Podman preferred; Docker supported), and expose them through Caddy or your own proxy while keeping resource usage low.
 
-- Goal: predictable rollouts and Kubernetes‑style ergonomics on 1–4 nodes without a heavyweight control plane.
-- Non‑goal: full upstream conformance or cloud‑provider controllers; we target a curated “compatibility” subset instead.
+- Goal: predictable rollouts and Kubernetes-style ergonomics on 1-4 nodes without a heavyweight control plane.
+- Non-goal: full upstream conformance or cloud-provider controllers; we target a curated "compatibility" subset instead.
 
 ## Current State (Jan 2026)
 
-- Multi‑node: controller manages registered nodes with heartbeats, cordon/drain, and a minimal scheduler that respects `nodeSelector`, taints/tolerations, topology spread, and storage pinning. Agents expose runtime exec/logs/probes over mTLS; Service VIPs ride a WireGuard/VXLAN overlay with HAProxy provider. HostPorts are still supported for single‑node edge cases.
-- Networking/Ingress: Service CIDR + overlay provider (`AE_SERVICE_PROVIDER=overlay`) with ClusterIP allocation, EndpointSlice projection, and Caddy templates that prefer Service VIPs. Bridge provider remains for single‑node or no‑overlay labs.
-- State: SQLite by default; Postgres supported for shim HA and multi‑node durability (`AE_STATE_DSN` / `AE_APISHIM_DSN`).
+- Multi-node: controller manages registered nodes with heartbeats, cordon/drain, and a minimal scheduler that respects `nodeSelector`, taints/tolerations, topology spread, and storage pinning. Agents expose runtime exec/logs/probes over mTLS; Service VIPs ride a WireGuard/VXLAN overlay with HAProxy provider. HostPorts are still supported for single-node edge cases.
+- Networking/Ingress: Service CIDR + overlay provider (`AE_SERVICE_PROVIDER=overlay`) with ClusterIP allocation, EndpointSlice projection, and Caddy templates that prefer Service VIPs. Bridge provider remains for single-node or no-overlay labs.
+- State: SQLite by default; Postgres supported for shim HA and multi-node durability (`AE_STATE_DSN` / `AE_APISHIM_DSN`).
 - API surface: native HTTP API plus the Kubernetes API shim (`ae.apishim serve`) covering Deployments/Services/Ingress/HPA/RBAC with SSA/patch support; StatefulSet/DaemonSet/Job/CronJob are accepted but emulated as Deployment-like apps (see `docs/reference/apishim-compatibility-matrix.md`).
-- Tooling: `k1s` kubectl‑style wrapper, `ae nodes` for inventory/cordon, `ae plan` for placement hints, `export-k8s` and `k8s-report` for parity/compliance, dashboard at `/dashboard`, and `/nodes` + enriched `/metrics` for node/service visibility.
+- Tooling: `k1s` kubectl-style wrapper, `ae nodes` for inventory/cordon, `ae plan` for placement hints, `export-k8s` and `k8s-report` for parity/compliance, dashboard at `/dashboard`, and `/nodes` + enriched `/metrics` for node/service visibility.
 - Footprint: stays well below k3s while adding overlay + shim; recent lab runs keep controller+agent PSS under ~450 MB on Podman+crun.
 
-## Features (High‑Level)
+## Features (High-Level)
 
 - Declarative specs: `apiVersion: ae.dev/v1alpha1`, `kind: App` (Deployment-like workload).
-- Multi‑node scheduler: Ready node filtering, cordon/drain, nodeSelector + tolerations + topology spread, storage pinning, and overlay Service VIPs.
+- Multi-node scheduler: Ready node filtering, cordon/drain, nodeSelector + tolerations + topology spread, storage pinning, and overlay Service VIPs.
 - Rolling deploys and rollback with health gates; pause/resume via `ae rollout`.
 - Probes: HTTP/TCP/Exec plus startup probes and lifecycle hooks.
-- Ingress via Caddy site fragments + reload; TLS via BYO secrets or k8s‑style secrets; upstreams prefer Service VIPs.
+- Ingress via Caddy site fragments + reload; TLS via BYO secrets or k8s-style secrets; upstreams prefer Service VIPs.
 - Configs and Secrets: project keys to env and files (SOPS/age supported); envFrom/file projections honored by exporter and shim.
-- Storage: per‑app named volumes (retain/delete) with node affinity; emptyDir support.
+- Storage: per-app named volumes (retain/delete) with node affinity; emptyDir support.
 - Security: runAsUser/runAsGroup, readOnlyRootFilesystem, cap drop, seccomp/AppArmor.
 - Registry auth from `~/.config/ae/registries.yaml`.
 - Observability: Prometheus metrics with node/service gauges, events, `/nodes`, `/system`, dashboard.
-- CLIs: `ae` (native), `k1s` (kubectl‑like wrapper), `ae nodes` for inventory, `ae plan` for placement, `ae tls` helpers.
+- CLIs: `ae` (native), `k1s` (kubectl-like wrapper), `ae nodes` for inventory, `ae plan` for placement, `ae tls` helpers.
 - Kubernetes API shim: `ae.apishim serve` with RBAC/SSA/patch, OpenAPI v2/v3, port-forward for pods/services, compatibility matrix.
 - K8s helpers: `export-k8s`, `k8s-check`, and `k8s-report` for parity/compliance.
 
@@ -79,7 +79,7 @@ Multi-node lab (two hosts): follow `docs/guides/multinode-lab.md` or run `ops/de
 - `python -m ae.cli status echo --wide --events`
 - `python -m ae.cli logs echo --tail 50`
 
-4) Kubectl‑like aliases
+4) Kubectl-like aliases
 
 - `k1s get apps`
 - `k1s get pods`
@@ -101,8 +101,8 @@ Multi-node lab (two hosts): follow `docs/guides/multinode-lab.md` or run `ops/de
 - AE_CADDY_SITES, AE_CADDY_BIN, AE_CADDY_FILE, AE_CADDY_CONTAINER: ingress tuning
 - AE_REGISTRY_CONFIG: registry credentials file (default `~/.config/ae/registries.yaml`)
 - AE_ALLOW_PLAINTEXT_SECRETS=1: allow bypassing SOPS (dev only)
-- AE_LOG_LEVEL: logging level (DEBUG/INFO/…)
-- AE_AGENT_API_TOKEN / AE_AGENT_API_PORT: controller → agent auth/port
+- AE_LOG_LEVEL: logging level (DEBUG/INFO/...)
+- AE_AGENT_API_TOKEN / AE_AGENT_API_PORT: controller -> agent auth/port
 - AE_SERVICE_PROVIDER / AE_OVERLAY_NET / AE_SERVICE_IP_POOL: Service VIP provider + overlay settings
 - AE_APISHIM_TOKEN / AE_APISHIM_DSN: Kubernetes API shim auth + backing store
 

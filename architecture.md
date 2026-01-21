@@ -5,7 +5,7 @@ This document describes k1s in depth: components, data model, reconcile algorith
 ## Scope and Principles
 
 - Multi-node first. Controller manages one or more nodes via agents; Podman (OCI) is preferred, Docker is the fallback when Podman is unavailable.
-- Declarative spec → idempotent reconcile. The controller continuously applies desired state and converges.
+- Declarative spec -> idempotent reconcile. The controller continuously applies desired state and converges.
 - Small surface. Prefer composition over features; leave seams to extend later.
 - Fail well. A crash restarts cleanly; reconcile rebuilds reality from Docker + SQLite.
 
@@ -22,7 +22,7 @@ This document describes k1s in depth: components, data model, reconcile algorith
 - Secrets (src/ae/secrets) and Configs (src/ae/config): SOPS/age integration, env and file projection.
 - API shim (src/ae/apishim): Kubernetes-compatible API for kubectl/helm with SSA/patch and port-forward.
 - Observability (src/ae/observability): metrics snapshot, HTTP API, dashboard, logging helpers.
-- CLI (src/ae/cli) + kubectl‑like wrapper (src/ae/kctl).
+- CLI (src/ae/cli) + kubectl-like wrapper (src/ae/kctl).
 
 ## State Store Notes
 
@@ -37,8 +37,8 @@ Triggers
 - Manual apply (`ae apply -f ...`), which directly runs a reconcile for the manifest.
 
 Ordering
-- Load manifests (YAML → Pydantic models).
-- Inject configs/secrets into env; project selected keys into files mounted read‑only.
+- Load manifests (YAML -> Pydantic models).
+- Inject configs/secrets into env; project selected keys into files mounted read-only.
 - Compute revision: hash the spec; reuse the latest revision if hash unchanged; otherwise increment.
 - Plan placements: scheduler picks Ready nodes that match selectors/tolerations/topology; storage pinning keeps retained volumes on one node; falls back to local runtime if none are eligible.
 - Runtime ensure: create/update/remove containers on each placement (respect rollout policy) via node agent RemoteRuntime.
@@ -106,7 +106,7 @@ sequenceDiagram
 
 ## Spec (ae.dev/v1alpha1)
 
-Top‑level
+Top-level
 - `apiVersion: ae.dev/v1alpha1`
 - `kind: App`
 - `metadata: { name }`
@@ -189,7 +189,7 @@ Ensure flow (Docker/Podman runtimes)
 - Build `ReplicaState` from inspection (status, startedAt) and endpoints.
 
 Resources/Volumes
-- `limits.cpu` → container CLI flag (`--cpus` on Podman/Docker); Docker uses `nano_cpus=int(cpu*1e9)` internally.
+- `limits.cpu` -> container CLI flag (`--cpus` on Podman/Docker); Docker uses `nano_cpus=int(cpu*1e9)` internally.
 - Memory quantities map to bytes (K/M/G, KiB/MiB/GiB supported).
 - Volumes: hostPath bind mounts ro/rw; `spec.storage` becomes named engine volumes per app.
 
@@ -214,7 +214,7 @@ Auth
 - Exec probe: runs a command inside the container and checks exit code 0.
 - Initial delay honored using container `StartedAt`.
 - Liveness defaults to true when unspecified; readiness defaults to container state when unspecified.
-- `HealthReport` aggregates per‑replica `ready/live` and messages.
+- `HealthReport` aggregates per-replica `ready/live` and messages.
 
 Revision status
 - ready: `ready_replicas >= desired`
@@ -223,10 +223,10 @@ Revision status
 
 ## Rollouts and Rollback
 
-- spec hash (SHA‑256 of normalized JSON) creates a new revision when changed.
-- Rolling replace with `maxUnavailable=0, maxSurge=1` semantics at single‑app scale.
+- spec hash (SHA-256 of normalized JSON) creates a new revision when changed.
+- Rolling replace with `maxUnavailable=0, maxSurge=1` semantics at single-app scale.
 - Pause/resume: `ae rollout pause|resume <app>` toggles rollout without touching runtime.
-- Canary: set `rollout.strategy: canary` and `rollout.weight` to bias routing; optional `rollout.auto{start,step,intervalSeconds,max}` for controller‑tracked ramp up.
+- Canary: set `rollout.strategy: canary` and `rollout.weight` to bias routing; optional `rollout.auto{start,step,intervalSeconds,max}` for controller-tracked ramp up.
 - `ae rollback <app> [--to <rev>]` fetches stored manifest and reconciles.
 
 ## Events
@@ -257,7 +257,7 @@ Revision status
 
 ## Security & Ops Notes
 
-- Local admin tool; not multi‑tenant.
+- Local admin tool; not multi-tenant.
 - Store SOPS keys outside the repo; never commit plaintext secrets.
 - Prefer TLS via Caddy/ACME for public hosts; development can use `localtest.me` and plain HTTP.
 - Keep Docker resource limits conservative to protect the node.
@@ -285,24 +285,24 @@ Revision status
 ## Testing Strategy
 
 - Unit tests for CLI surface, state store, Docker runtime (via fakes), reconciler health decisions.
-- Integration tests can run against a local Docker daemon for end‑to‑end validation.
+- Integration tests can run against a local Docker daemon for end-to-end validation.
 
 ## Performance & Footprint
 
-- Controller + API + metrics: ~40–80 MiB resident in Python.
-- Caddy: ~20–40 MiB.
-- Docker daemon: ~100–150 MiB.
-- Suitable for 1–3 small services with sane limits on a 2 GB VPS.
+- Controller + API + metrics: ~40-80 MiB resident in Python.
+- Caddy: ~20-40 MiB.
+- Docker daemon: ~100-150 MiB.
+- Suitable for 1-3 small services with sane limits on a 2 GB VPS.
 
 ## Future Work
 
 - TCP/exec probes; richer rollout strategies (pause/canary).
 - Resource requests and automatic cgroups beyond Docker flags.
 - More ingress features (headers, multiple paths, TLS config surface).
-- Multi‑node scheduling (out of scope for now).
+- Multi-node scheduling (out of scope for now).
 
 
-### Configs and Secrets → Environment
+### Configs and Secrets -> Environment
 
 Apps can project values from config files and sealed secrets into environment variables.
 The merge order is: configRefs < secretRefs < spec.env (manifest wins last).

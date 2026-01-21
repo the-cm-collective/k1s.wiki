@@ -57,12 +57,12 @@ Base URL: `http://<host>:<port>`
 
 Notes
 - This API is read-only by design; mutating operations happen via the CLI.
-- The API shares the controller’s SQLite/Postgres store; results are eventually consistent with reconcile intervals.
+- The API shares the controller's SQLite/Postgres store; results are eventually consistent with reconcile intervals.
 - When any token is set, all GETs require at least the READ token.
 
 Extras
-- GET `/openapi.json` — Minimal OpenAPI 3 document for the read-only endpoints.
-- GET `/docs` — Lightweight HTML that lists available paths by fetching `/openapi.json`.
+- GET `/openapi.json` -- Minimal OpenAPI 3 document for the read-only endpoints.
+- GET `/docs` -- Lightweight HTML that lists available paths by fetching `/openapi.json`.
 
 Mutations (opt-in; dev only)
 
@@ -80,22 +80,22 @@ Mutations (opt-in; dev only)
 AuthN/AuthZ (optional)
 
 - Set tokens in the controller environment to enable role-based access:
-  - `AE_API_READ_TOKEN` — read-only access
-  - `AE_API_SCALER_TOKEN` — can scale
-  - `AE_API_ADMIN_TOKEN` — can delete
+  - `AE_API_READ_TOKEN` -- read-only access
+  - `AE_API_SCALER_TOKEN` -- can scale
+  - `AE_API_ADMIN_TOKEN` -- can delete
 - When any token is configured, GETs require at least the READ token.
 - Mutations require tokens and `AE_API_MUTATIONS=1`.
 
 Endpoints
-- GET `/health` — Controller health summary (uptime, last reconcile, app/replica counts)
-- GET `/status` — Paginated list of app statuses
+- GET `/health` -- Controller health summary (uptime, last reconcile, app/replica counts)
+- GET `/status` -- Paginated list of app statuses
   - Query: `limit`, `cursor`, `app`, `wildcard` (glob)
   - Response: `{ items: [...], next: "cursor" | null }`
-- GET `/status/<app>` — JSON status object
-- GET `/events/<app>?limit=N&cursor=...` — Paginated recent events
+- GET `/status/<app>` -- JSON status object
+- GET `/events/<app>?limit=N&cursor=...` -- Paginated recent events
   - Response: `{ items: [...], next: "cursor" | null }`
-- GET `/nodes` — Node inventory and staleness info
-- POST `/scale/<app>` — Body: `{ "replicas": <int> }` (requires scaler/admin)
-- POST `/delete/<app>?purge=1` — Delete app (requires admin)
+- GET `/nodes` -- Node inventory and staleness info
+- POST `/scale/<app>` -- Body: `{ "replicas": <int> }` (requires scaler/admin)
+- POST `/delete/<app>?purge=1` -- Delete app (requires admin)
 - Logs: GET `/logs/<app>?container=&tail=&since=&follow=` (requires READ)
   - When `follow=1`, streams plain text lines; otherwise JSON: `{ lines: [...] }`
