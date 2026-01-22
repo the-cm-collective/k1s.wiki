@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="static/k1s-logo-horizontal.png" alt="k1s logo" width="240" />
+  <img src="static/k1s-logo-horizontal.svg" alt="k1s logo" width="240" />
 </div>
 
 This single page gets a new contributor or user from a fresh clone to a running demo, with pointers to the most useful docs and commands.
