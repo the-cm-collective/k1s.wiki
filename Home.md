@@ -18,6 +18,7 @@ Guides, labs, and reference for building, operating, and observing k1s clusters.
 
 ## Reference
 - [k1s Architecture and Technical Reference](architecture)
+- [CRI containerd](cri-containerd)
 - [HTTP API Reference](http-api)
 - [Ingress Guide (Caddy)](ingress)
 - [API Auth and Mutations](api-auth)
@@ -34,13 +35,13 @@ Guides, labs, and reference for building, operating, and observing k1s clusters.
 
 ## Concepts in Practice
 - [Concepts in Practice](concepts-in-practice)
-- [Chapter 01 - Desired State and Reconciliation Loops](concepts-in-practice-01-desired-state-reconciliation)
-- [Chapter 02 - Declarative Specs and Apply Semantics](concepts-in-practice-02-declarative-apply)
-- [Chapter 03 - Scheduling and Placement (Where Work Runs)](concepts-in-practice-03-scheduling-placement)
-- [Chapter 04 - Runtime Adapters and Container Execution](concepts-in-practice-04-runtime-adapters)
-- [Chapter 05 - Ingress and Service Exposure](concepts-in-practice-05-ingress-service-exposure)
-- [Chapter 06 - Observability: Logs, Metrics, Events](concepts-in-practice-06-observability)
-- [Chapter 07 - Health Probes and Readiness/Liveness](concepts-in-practice-07-health-probes)
-- [Chapter 08 - Rollouts, Updates, and Rollbacks](concepts-in-practice-08-rollouts-updates)
-- [Chapter 09 - Configuration and Secrets Management](concepts-in-practice-09-configuration-secrets)
-- [Chapter 10 - Access and Policy Boundaries](concepts-in-practice-10-access-policy)
+- [Chapter 01 - Desired State & Reconciliation](concepts-in-practice-01-desired-state-reconciliation)
+- [Chapter 02 - Declarative Specs & Apply](concepts-in-practice-02-declarative-apply)
+- [Chapter 03 - Runtime Adapters & Container Execution](concepts-in-practice-03-runtime-adapters)
+- [Chapter 04 - Scheduling & Placement](concepts-in-practice-04-scheduling-placement)
+- [Chapter 05 - Observability: Logs, Metrics, Events](concepts-in-practice-05-observability)
+- [Chapter 06 - Ingress & Service Exposure](concepts-in-practice-06-ingress-service-exposure)
+- [Chapter 07 - Health Probes](concepts-in-practice-07-health-probes)
+- [Chapter 08 - Rollouts, Updates, & Rollbacks](concepts-in-practice-08-rollouts-updates)
+- [Chapter 09 - Config & Secrets](concepts-in-practice-09-configuration-secrets)
+- [Chapter 10 - Access & Policy](concepts-in-practice-10-access-policy)

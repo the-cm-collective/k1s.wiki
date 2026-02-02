@@ -12,19 +12,19 @@ Hands-on, chapterized walkthroughs for k1s orchestration concepts, mapped to Kub
 - [Multi-Node Lab](multinode-lab)
 
 ## Core Control Loop
-- [Chapter 01 - Desired State and Reconciliation Loops](concepts-in-practice-01-desired-state-reconciliation)
-- [Chapter 02 - Declarative Specs and Apply Semantics](concepts-in-practice-02-declarative-apply)
-- [Chapter 03 - Scheduling and Placement (Where Work Runs)](concepts-in-practice-03-scheduling-placement)
+- [Chapter 01 - Desired State & Reconciliation](concepts-in-practice-01-desired-state-reconciliation)
+- [Chapter 02 - Declarative Specs & Apply](concepts-in-practice-02-declarative-apply)
+- [Chapter 03 - Runtime Adapters & Container Execution](concepts-in-practice-03-runtime-adapters)
 
-## Runtime & Exposure
-- [Chapter 04 - Runtime Adapters and Container Execution](concepts-in-practice-04-runtime-adapters)
-- [Chapter 05 - Ingress and Service Exposure](concepts-in-practice-05-ingress-service-exposure)
+## Scheduling & Observability
+- [Chapter 04 - Scheduling & Placement](concepts-in-practice-04-scheduling-placement)
+- [Chapter 05 - Observability: Logs, Metrics, Events](concepts-in-practice-05-observability)
 
-## Reliability & Rollouts
-- [Chapter 06 - Observability: Logs, Metrics, Events](concepts-in-practice-06-observability)
-- [Chapter 07 - Health Probes and Readiness/Liveness](concepts-in-practice-07-health-probes)
-- [Chapter 08 - Rollouts, Updates, and Rollbacks](concepts-in-practice-08-rollouts-updates)
+## Exposure & Rollouts
+- [Chapter 06 - Ingress & Service Exposure](concepts-in-practice-06-ingress-service-exposure)
+- [Chapter 07 - Health Probes](concepts-in-practice-07-health-probes)
+- [Chapter 08 - Rollouts, Updates, & Rollbacks](concepts-in-practice-08-rollouts-updates)
 
-## Policy & Operations
-- [Chapter 09 - Configuration and Secrets Management](concepts-in-practice-09-configuration-secrets)
-- [Chapter 10 - Access and Policy Boundaries](concepts-in-practice-10-access-policy)
+## Config & Policy
+- [Chapter 09 - Config & Secrets](concepts-in-practice-09-configuration-secrets)
+- [Chapter 10 - Access & Policy](concepts-in-practice-10-access-policy)
