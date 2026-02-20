@@ -6,8 +6,10 @@
 - [k1s Concepts](concepts)
 
 ## Guides
-- [Multi-node Lab Walkthrough](multinode-lab)
+- [Multi-node Edge Gateway Manual Test](multinode-lab)
 - [Demos & Examples](examples)
+- [Runtime Profiles](runtime-profiles)
+- [Ingress Capability Test Sequence (Multi-Site CRI)](ingress-capability-test-sequence)
 - [End-to-End Guide](e2e)
 
 ## Reference
@@ -16,7 +18,7 @@
 - [HTTP API Reference](http-api)
 - [Ingress Guide (Caddy)](ingress)
 - [API Auth and Mutations](api-auth)
-- [API Shim Compatibility Matrix (2026-01-16)](apishim-compatibility-matrix)
+- [API Shim Compatibility Matrix (2026-02-14)](apishim-compatibility-matrix)
 - [Configs and Secrets](configs-secrets)
 - [Rollout Policy](rollouts)
 - [Storage (PV-lite)](storage)

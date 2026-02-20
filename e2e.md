@@ -31,13 +31,32 @@ CRI Quickstart (containerd)
 - Ensure containerd + CNI + `crictl` are installed (see `docs/ops/runbook.md`).
 - Initialize CNI configs if missing:
   - `./scripts/cni_init.sh` (or `AE_CNI_FORCE=1 AE_CNI_VERSION=1.0.0 ./scripts/cni_init.sh`)
-- Export runtime env:
+- Start strict CRI profile lanes (recommended):
+  - `make k1s-core-cri`
+  - Optional edge pairings: `make k1s-edge-cri` / `make k1s-edge-core-cri`
+- Advanced/manual env override path:
   - `export AE_RUNTIME_BACKEND=cri`
   - `export AE_CRI_ENDPOINT=unix:///run/containerd/containerd.sock`
   - `export AE_CRI_SANDBOX_IMAGE=registry.k8s.io/pause:3.9`
 - Run CRI preflight/smoke (optional):
   - `./scripts/cri_preflight.sh`
   - `./scripts/cri_smoke.sh`
+
+CRI Multi-node Ingress + Security Validation (recommended for release confidence)
+- Run the canonical mode-isolated ingress lanes after strict CRI stack startup:
+  - `scripts/dev/validate_ingress_env.sh --lane core-proxy --watchdog`
+  - `CORE_PROXY_FORCE_RATHOLE_RESTART=0 scripts/dev/run_ingress_lanes.sh --lanes core-proxy --yes`
+  - `scripts/dev/validate_ingress_env.sh --lane core-to-edge-public --watchdog`
+  - `scripts/dev/run_ingress_lanes.sh --lanes core-to-edge-public --yes`
+  - `scripts/dev/validate_ingress_env.sh --lane edge-local --watchdog`
+  - `EDGE_LOCAL_LISTENER_URL="https://lb-distribution-edge-local.home.arpa/" scripts/dev/run_ingress_lanes.sh --lanes edge-local --yes`
+- Run security gates after lane completion:
+  - `scripts/dev/security_baseline_check.sh --fail-on high`
+  - `scripts/dev/security_active_tests.sh --fail-on high`
+- References:
+  - `docs/guides/ingress-capability-test-sequence.md`
+  - `docs/guides/multinode-lab.md`
+  - `docs/reference/cri-containerd.md`
 
 Start Controller
 - Polling loop with metrics and watch (if watchdog installed):
@@ -130,7 +149,7 @@ Conventions
 12) TLS Options (Ingress)
 - BYO TLS via Secret material:
   - `python -m ae.cli tls sync --name mycert --input path/to/mycert.yaml --root state/tls`
-  - Set only `spec.ingress.tlsSecretName: mycert` in your App manifest; controller resolves PEMs.
+  - Set only `spec.ingress.tlsSecretName: mycert` in your Deployment manifest; controller resolves PEMs.
 
 13) Cleanup
 - Delete apps (keep history): `python -m ae.cli delete <app>`

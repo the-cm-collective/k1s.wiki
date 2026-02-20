@@ -4,9 +4,9 @@
 
 This single page gets a new contributor or user from a fresh clone to a running demo, with pointers to the most useful docs and commands.
 
-Note: k1s is under very active development and has not reached a fully stable release. Do not use it in production without thorough security vetting and testing for your environment.
+Note: k1s is pre-1.0 and still evolving. v0.1.3 expands operational validation (deep+perf ingress lanes, repeatability and fault-injection gates, security baseline and active auth probes, and release-time live OpenAPI gates), but production promotion still requires environment-specific security review and rollout validation.
 
-Terminology: k1s "Apps" are Deployment-like workloads; replicas map to Pods; Service VIPs map to Services/ClusterIP.
+Terminology: k1s Deployments are Deployment-like workloads; pods are the execution unit, and replicas are the desired pod count (same as Kubernetes); Service VIPs map to Services/ClusterIP.
 
 ## Prerequisites
 - Python 3.11+
@@ -16,7 +16,7 @@ Terminology: k1s "Apps" are Deployment-like workloads; replicas map to Pods; Ser
 - Optional (for multi-node lab): two Linux hosts/VMs with WireGuard tools and rootful networking
 
 ## Option A -- Zero-to-Labs (automated)
-This script provisions a local demo stack, serves docs, starts the controller API, and applies sample workloads (Apps).
+This script provisions a local demo stack, serves docs, starts the controller API, and applies sample workloads (Deployments).
 
 1) Run the demo initializer (adds hosts; Ctrl-C safe):
 ```
@@ -85,9 +85,16 @@ docker compose -f ops/dev/docker-compose.yaml up -d
 ```
 python -m ae.controller --loop --specs specs/ --metrics-port 9108 --watch
 ```
-   - For CRI/containerd: `AE_RUNTIME_BACKEND=cri` and follow the CRI section in `docs/ops/runbook.md` for CNI init + smoke checks.
+   - Strict CRI/containerd (recommended): use profile targets instead of manually wiring all CRI env vars:
+```
+make k1s-core-cri
+# optional pairings:
+make k1s-edge-cri
+make k1s-edge-core-cri
+```
+   - Profile and CRI details: `docs/guides/runtime-profiles.md`, `docs/reference/cri-containerd.md`, `docs/guides/multinode-lab.md`.
 
-4) Apply and inspect a sample workload (App):
+4) Apply and inspect a sample workload (Deployment):
 ```
 python -m ae.cli apply -f specs/examples/echo.yaml
 python -m ae.cli status echo --wide --events
@@ -131,6 +138,10 @@ Local dev and samples
 - `make down`: stop all dev/demo stacks (best-effort).
 - `make loop`: controller reconcile loop (watch mode).
 - `make run`: single reconcile pass.
+- `make dev-min` / `make dev-etcd` / `make k1s-core` / `make k1s-edge`: runtime profiles with empty specs (no default apps).
+- `make k1s-core-cri` / `make k1s-edge-cri` / `make k1s-core-edge-cri` / `make k1s-edge-core-cri`: strict CRI profile aliases.
+- `make edge-site-cri SITE_ID=<site> EDGE_PORT=<port> EDGE_HTTP_PORT=<port>`: strict CRI multi-site edge helper.
+- `make dev-min-caddy` / `make dev-etcd-caddy` / `make k1s-core-caddy`: same profiles with TLS hostnames for docs/api/dashboard.
 - `make apply-sample`: apply `specs/examples/echo.yaml`.
 - `make status-sample`: status for `echo`.
 - `make logs-sample`: logs for `echo`.
@@ -150,7 +161,7 @@ Docs, labs, and playground
 - `make labs-up` / `make labs-down`: docs + playground via compose (controller runs on host).
 - `make labs-aio-up` / `make labs-aio-down`: all-in-one labs stack (controller + apishim + docs).
 - `make labs-k3d-up` / `make labs-k3d-down`: bring up/down local k3d cluster for labs.
-- `make labs-apishim-env`: print apishim tokens from `state/labs/apishim.env`.
+- `make labs-apishim-env`: print apishim tokens from `state/profiles/labs/apishim.env`.
 - `make apishim-smoke`: quick API shim health check on port 8445.
 - `make shim-helm-demo`: run the helm shim demo helper.
 
@@ -215,30 +226,36 @@ Images and containers
 - `make docker-build-controller`: build controller image (ops/images/controller.Dockerfile).
 - `make docker-run-controller`: run controller container with specs/state mounts.
 
-## Option C -- Multi-node Lab (controller + worker)
-Use this when you want to validate the overlay Service VIP path and scheduler on two hosts.
+## Option C -- Multi-node Lab (core + edge gateways)
+Use this when you need the current canonical multi-node process (strict CRI, ingress mode validation, and security gates).
 
-1) Controller (host A):
+1) Start strict CRI profile entrypoints:
 ```
-AE_ENABLE_SERVICE_PROXY=1 AE_SERVICE_PROVIDER=overlay \
-AE_AGENT_API_PORT=9110 AE_AGENT_API_TOKEN=changeme \
-python -m ae.controller --loop --specs specs/ --metrics-port 9108
-```
-
-2) Worker agent (host B):
-```
-AE_CONTROLLER_URL=http://<controller-host>:9110 AE_AGENT_TOKEN=changeme \
-AE_NODE_ID=worker-1 python -m ae.node --runtime-backend podman --port 9109 --ensure-pod-net
+make k1s-core-cri
+make edge-site-cri SITE_ID=sea-edge-02 EDGE_PORT=4224 EDGE_HTTP_PORT=8224
+make k1s-edge-core-cri
+make k1s-edge-node
 ```
 
-3) Apply and observe:
+2) Run canonical ingress mode validation:
 ```
-python -m ae.cli apply -f specs/examples/echo-multinode.yaml
-ae nodes list
-ae status echo-mn --watch
+scripts/dev/validate_ingress_env.sh --lane core-proxy --watchdog
+CORE_PROXY_FORCE_RATHOLE_RESTART=0 scripts/dev/run_ingress_lanes.sh --lanes core-proxy --yes
+scripts/dev/run_ingress_lanes.sh --lanes core-to-edge-public --yes
+EDGE_LOCAL_LISTENER_URL="https://lb-distribution-edge-local.home.arpa/" \
+  scripts/dev/run_ingress_lanes.sh --lanes edge-local --yes
 ```
 
-Full walkthrough and WireGuard tips: `docs/guides/multinode-lab.md` or `ops/dev/multinode-lab.sh -h`.
+3) Run security gates:
+```
+scripts/dev/security_baseline_check.sh --fail-on high
+scripts/dev/security_active_tests.sh --fail-on high
+```
+
+Full walkthrough and mode-specific startup commands:
+- `docs/guides/multinode-lab.md`
+- `docs/guides/ingress-capability-test-sequence.md`
+- `docs/reference/cri-containerd.md`
 
 ## Using the `ae` CLI (greatest hits)
 - Apply/inspect lifecycle:
@@ -321,7 +338,6 @@ Details: `README.md:67` and token management in `docs/ops/runbook.md:1`.
 - Teardown demo: `./scripts/init_demo.sh --down -y` or `make demo-down`.
 - Reset demo state: `./scripts/init_demo.sh --reset` or `make demo-reset`.
 
-Happy shipping!
 Want a stricter baseline? Try the hardened demo (non-root, read-only, startup/liveness, PDB, PSA labels, NP default-deny):
 ```
 ./scripts/init_demo.sh --demo-hardened -y -d

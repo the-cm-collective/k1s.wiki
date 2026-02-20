@@ -10,15 +10,15 @@ This guide explains core concepts used throughout k1s.
 
 | k1s term | Kubernetes term | Notes |
 | --- | --- | --- |
-| App | Deployment (workload) | k1s native workload manifest (`kind: App`). |
-| Pod | Pod | One container instance for a Deployment/App revision. |
+| Deployment | Deployment (workload) | k1s native workload manifest (`kind: Deployment`). |
+| Pod | Pod | One container instance for a Deployment revision. |
 | Revision | ReplicaSet / Deployment revision | Immutable snapshot of desired state. |
 | Service VIP | Service / ClusterIP | Stable virtual IP for service routing. |
 | Spec / manifest | Manifest | YAML resource definition. |
 
-## App (Deployment-like workload)
+## Deployment (k1s workload)
 
-The primary unit of deployment. Defined by an `App` manifest with a desired image, replicas, ports, health checks, and optional ingress/secrets/resources.
+The primary unit of deployment. Defined by a `Deployment` manifest with a desired image, replicas, ports, health checks, and optional ingress/secrets/resources.
 
 ## Pod
 
@@ -36,12 +36,12 @@ A stable virtual IP allocated from the Service CIDR and fronted by the overlay p
 
 An immutable snapshot of desired state computed from the manifest spec hash. A new revision is created when the manifest content changes.
 
-- Stored in SQLite with its normalized JSON and status.
+- Stored in the controller state backend (SQLite by default; Postgres/etcd durable lanes supported) with normalized JSON and status.
 - Used for rollbacks: `ae rollback <app> [--to <rev>]`.
 
 ## Reconcile
 
-The controller compares the desired state from specs to the observed state (SQLite/Postgres + node inventory + runtimes) and performs the operations needed to converge.
+The controller compares the desired state from specs to the observed state (state backend + node inventory + runtimes) and performs the operations needed to converge.
 
 - Schedules replicas onto Ready nodes that match `nodeSelector`/tolerations/topology spread. Storage pinning keeps retained volumes on a single node.
 - Creates or updates containers via the node agent runtime (pulling images as needed); falls back to the local runtime when no nodes are eligible.
