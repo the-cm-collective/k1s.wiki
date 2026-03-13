@@ -20,6 +20,9 @@ Guides, labs, and reference for building, operating, and observing k1s clusters.
 
 ## Reference
 - [k1s Architecture and Technical Reference](architecture)
+- [Inference Fabric](inference-fabric)
+- [AI Max+ 395 Hardware Baseline](ai-max-395-hardware-baseline)
+- [API Shim Roadmap](apishim-roadmap)
 - [CRI containerd](cri-containerd)
 - [HTTP API Reference](http-api)
 - [Ingress Guide (Caddy)](ingress)

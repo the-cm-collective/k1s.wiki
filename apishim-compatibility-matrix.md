@@ -6,6 +6,8 @@
 
 Legend: [x] supported; WARNING partial/limited; [WIP] planned.
 
+For staged implementation work and open gaps, see [API Shim Roadmap](apishim-roadmap).
+
 ## Core resources
 - Namespaces, ConfigMaps, Secrets, ServiceAccounts: [x] CRUD, watch, managedFields apply/patch.
 - Services: [x] ClusterIP/NodePort allocation; LB status projection; EndpointSlice + topology hints; svc port-forward.
