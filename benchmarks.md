@@ -160,48 +160,109 @@ End-to-end (k3s one-liner; cluster must be up)
 make bench-mem-e2e-k3s LABEL_SUITE=baseline MANIFEST=specs/examples/k3s-echo.yaml REPLICAS=1,5,10 DURATION=30 ROLL_REPLICAS=5
 ```
 
-## Runbook: Successful Benchmark Runs
+## Validated Full Clean Rerun
 
-- Environment
-  - `PYTHONPATH=src` in the shell running commands.
-  - Runtime backend: `AE_RUNTIME_BACKEND=podman` (preferred) or `docker`.
-  - Secrets (demo-friendly): set `AE_ALLOW_PLAINTEXT_SECRETS=1` unless SOPS is configured (or run `init_demo.sh --with-secrets-env`).
+Use [Validated Procedures](validated-procedures#full-benchmark-rerun) for the exact full clean rerun command block and acceptance checks. That page is the published copy/paste source of truth for the validated split baseline + CRI flow.
 
-- Controller
-  - Keep the controller running for the full duration:
-    - Terminal A: `python -m ae.controller --loop --specs specs/ --watch`
-  - The bench scripts auto-start it if missing and log to `/tmp/k1s_ctrl_bench.log`, but a dedicated terminal is more predictable.
+Current rollout stage model
+- Baseline lanes (`rootless`, `rootful`, `k1nd`, `k3d`) publish `10` stages per family:
+  - `idle`
+  - `pods-1`
+  - `pods-5`
+  - `pods-10`
+  - `rollout-2-during`
+  - `rollout-2-during-warm`
+  - `rollout-2-post`
+  - `rollout-5-during`
+  - `rollout-5-during-warm`
+  - `rollout-5-post`
+- CRI verify publishes the same `10` stages per run.
+- `during-warm` is additive diagnostic data and stays out of ranking weight; the docs/chart builders keep using the legacy stage set for rollup weighting.
 
-- Images
-  - Podman: `podman build -t localhost/demo-blue:latest samples/servers/blue` and `localhost/demo-green:latest samples/servers/green`.
-  - Docker: `docker build -t demo-blue:latest samples/servers/blue` and `demo-green:latest`.
-  - Verify: `podman images | rg 'demo-(blue|green)'` or `docker images | rg 'demo-(blue|green)'`.
+For CRI reruns, use `scripts/bench/run_cri_verify.sh` instead of looping over `make bench-mem-cri` manually. The wrapper:
+- tears down `state/bench-cri` between runs and kills stale bench controllers
+- writes a durable operator log under `state/bench-cri-rerun-*.log`
+- pins the bench-local manifest to `runtimeClassName: runc`
+- rejects `/k8s.io/kata` cgroup paths in the `pods-1` snapshot
+- captures rollout `-during` immediately after `ae apply`
+- captures `-during-warm` as the warmed transition sample
+- waits for a stable `ready/live/desired` window before `-post`
+- checks for `10` combined rows per run before and after finalization
 
-- Commands (Podman-first)
-  - Terminal B:
-    - `export PYTHONPATH=src AE_RUNTIME_BACKEND=podman AE_ALLOW_PLAINTEXT_SECRETS=1` (or start with `./scripts/init_demo.sh --with-secrets-env`)
-    - `make bench-mem-e2e-k1s LABEL_SUITE=report-YYYYMMDD APP=specs/examples/echo.yaml REPLICAS=1,5,10 DURATION=30 ROLL_REPLICAS=5`
-    - `python scripts/bench/mem_combine.py snapshots/*/*`
-    - `python scripts/bench/plot_overhead.py combined/combined.csv charts`
-    - `python docs/build_docs.py`
+Recommended smoke lane:
 
-- Docker fallback
-  - `export AE_RUNTIME_BACKEND=docker` and re-run the same commands.
-  - Ensure the current user can run `docker ps` without sudo (group membership or rootless config).
+```bash
+./scripts/bench/bench_env_teardown.sh --env state/bench-cri/env.sh || true
+sudo pkill -f "python .*ae\\.controller.*state/bench-cri/specs" || true
 
-- Preflights and guardrails
-  - Podman readiness: `podman info` must succeed. If not, try:
-    - `systemctl --user reset-failed; systemctl --user daemon-reload`
-    - `systemctl --user start podman.socket || systemctl --user start podman.service`
-    - `loginctl enable-linger "$USER"`; open a new login shell
-    - `podman system migrate`
-  - Secrets guard: if `AE_ALLOW_PLAINTEXT_SECRETS!=1` and `sops` is missing or cannot decrypt, the scripts will fail fast with guidance.
-  - Logs: controller auto-start logs at `/tmp/k1s_ctrl_bench.log`.
+export BASE="r$(date +%Y%m%d-%H%M)-cri-runc-wrapper-check"
+RUNS="1" ./scripts/bench/run_cri_verify.sh
+grep -c "^${BASE}-run1+cri+crun+containerd-" combined/combined.csv
+```
 
-- After run
-- Combined table: `combined/combined.csv` and `combined/combined.json`.
-  - Charts: `charts/control_plane_pss.png`, `charts/system_cgroups.png`, `charts/per_pod_overhead.png`.
-- Docs page `benchmarks.html` auto-appends a "Latest Benchmarks (Auto)" section from `combined/combined.csv`.
+Important: set `BASE=...` / `RUNS=...` before the script name (or `export`
+them). `./scripts/bench/run_cri_verify.sh BASE=...` passes positional args and
+does not override the wrapper environment.
+
+## Retained Artifact Rebuild
+
+Published benchmark artifacts now come from an explicit retained set, not from every snapshot left under `snapshots/`.
+
+Retained publish model
+- Frozen reference import: `scripts/bench/data/legacy_20260203_frozen.csv`
+- Interim review profile: April 17, 2026 validated families only
+- Final publish profile: frozen `20260203` reference plus one fresh full-pass stamp
+
+Use the helper directly:
+
+```bash
+python scripts/bench/rebuild_retained_artifacts.py --profile interim-20260417 --delete-dropped
+```
+
+Or via `make`:
+
+```bash
+make bench-retained-rebuild PROFILE=interim-20260417 DELETE_DROPPED=1
+```
+
+Interim retained set
+- `r20260417-cri-runc-baseline-clean5-run1+cri+containerd`
+- `r20260417-cri-runc-baseline-clean5-run2+cri+containerd`
+- `r20260417-cri-runc-baseline-clean5-run3+cri+containerd`
+- `r20260417-overlap-smoke-rootless`
+- `r20260417-overlap-smoke-rootful`
+- `r20260417-overlap-smoke-cri-run1+cri+containerd`
+- `r20260417-overlap-smoke-k1nd`
+- `r20260417-overlap-smoke-k3d`
+
+Interim rebuild expectations
+- `combined/combined.csv` contains `89` rows:
+  - `40` frozen legacy rows
+  - `24` retained `clean5` CRI rows
+  - `25` retained overlap-smoke rows
+- superseded April 13/15 reruns and the CRI rollout-probe families are absent from the rebuilt artifacts
+
+Final publish expectations
+- Run the full baseline + CRI sequence with a fresh `STAMP`
+- then rebuild with:
+
+```bash
+python scripts/bench/rebuild_retained_artifacts.py --profile final --stamp "$STAMP" --delete-dropped
+```
+
+- final `combined/combined.csv` contains `110` rows:
+  - `40` frozen legacy rows
+  - `40` fresh baseline rows
+  - `30` fresh CRI rows
+
+Result interpretation
+- Treat `combined/combined.csv` and `combined/combined.json` as the authoritative artifacts.
+- `bench-mem-finalize-sudo` is still useful for mixed-ownership cleanup and local chart/doc refresh, but retained publishing should use `bench-retained-rebuild`.
+- If chart generation prints `matplotlib not available`, the benchmark run is still valid; only plot regeneration was skipped.
+- `Ctrl/CP` is scenario-aware:
+  - k1s / k1nd: AE controller PSS
+  - k3d: k3s control-plane PSS
+- `HostCG` is the absolute host system cgroup sum, not a per-scenario delta.
 
 ## Automated Prep/Teardown
 
@@ -214,15 +275,16 @@ The helper scripts `scripts/bench/bench_env_prep.sh` and `scripts/bench/bench_en
 - If rootful Podman containers with the `ae.app` label are still running, prep lists them and asks whether to remove them (set `BENCH_AUTOCLEAN_PODMAN=1` to auto-approve in CI, or `=0` to refuse). This prevents stray demos from holding ports like 18080.
 - Ingress writes are disabled by default for benches (`BENCH_DISABLE_INGRESS=1`). Set `BENCH_DISABLE_INGRESS=0` if a scenario actually needs Caddy updates; otherwise the sandbox exports `AE_DISABLE_INGRESS=1` and skips writing to `ops/dev/caddy/*`, avoiding permission chatter.
 
-## All-in-one Run (sudo once)
+## Convenience Targets
 
-Run k1s rootful, k1s rootless, and k1nd in one go and rebuild docs:
-
-```
-sudo make bench-mem-e2e-all DURATION=30 REPLICAS=1,5,10 ROLL_REPLICAS=5
-```
-
-Defaults: `OCI_RUNTIME=crun`, `AE_ENGINE_STRICT=1`, `AE_ALLOW_PLAINTEXT_SECRETS=1`, `PRUNE_OLD=1`.
+- `make bench-mem-e2e-all` is still useful for a quick all-baselines sweep.
+- `make bench-mem-e2e-minimal` is the fast rootful-only sanity lane while iterating on manifests or Podman tuning.
+- `make bench-retained-rebuild PROFILE=interim-20260417 DELETE_DROPPED=1` is the canonical retained-artifact rebuild for the April 17 validated interim set.
+- For release-grade reruns, prefer the validated full clean sequence above because it includes:
+  - explicit pre-teardown
+  - baseline + CRI split
+  - retained-artifact rebuild against the frozen `20260203` reference import
+  - the k3d socket and CRI rollout fixes validated on 2026-04-17
 
 <details>
 <summary><strong>Troubleshooting: Rootful Podman readiness timeouts (host ports hang)</strong></summary>

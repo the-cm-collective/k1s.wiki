@@ -2,9 +2,11 @@
   <img src="static/k1s-logo-horizontal.svg" alt="k1s logo" width="240" />
 </div>
 
-# API Shim Compatibility Matrix (2026-02-14)
+# API Shim Compatibility Matrix
 
 Legend: [x] supported; WARNING partial/limited; [WIP] planned.
+
+For a human-readable landing page and browser-friendly schema links, see [API Shim](api-shim).
 
 For staged implementation work and open gaps, see [API Shim Roadmap](apishim-roadmap).
 
