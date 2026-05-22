@@ -1,1 +1,1 @@
-Generated from docs/ on 2026-04-23.
+Generated from docs/ on 2026-05-22.

@@ -9,7 +9,7 @@ The controller exposes a controller-native HTTP API when started with `--metrics
 ## Base URL
 - Local demo and docs flows usually expose `http://127.0.0.1:9108`.
 - Caddy and published control-plane surfaces usually expose `https://api.home.arpa:<port>`.
-- Browser-friendly controller schema surfaces are published at [Swagger](/swagger), [ReDoc](/redoc), and [OpenAPI JSON](/openapi.json).
+- Browser-friendly controller schema surfaces are published at Swagger (`/swagger`), ReDoc (`/redoc`), and OpenAPI JSON (`/openapi.json`).
 
 ## Public surfaces
 - `GET /metrics` exposes Prometheus metrics.
@@ -40,6 +40,6 @@ The controller exposes a controller-native HTTP API when started with `--metrics
 - See [API Auth](api-auth) for token generation, TTL handling, controller mutation gating, and shim auth modes.
 
 ## Related surfaces
-- Controller-native schema: [Swagger](/swagger), [ReDoc](/redoc), and [OpenAPI JSON](/openapi.json)
-- Kubernetes-compatible schema: [API Shim](api-shim), [API Shim Swagger](/swagger/apishim), [API Shim ReDoc](/redoc/apishim), and [OpenAPI v3](/openapi/v3)
+- Controller-native schema: Swagger (`/swagger`), ReDoc (`/redoc`), and OpenAPI JSON (`/openapi.json`)
+- Kubernetes-compatible schema: [API Shim](api-shim), API Shim Swagger (`/swagger/apishim`), API Shim ReDoc (`/redoc/apishim`), and OpenAPI v3 (`/openapi/v3`)
 - `/openapi/v3` intentionally returns raw JSON. Use Swagger or ReDoc when you want a browser-oriented shim view.

@@ -31,8 +31,11 @@ Setup
   - Convenience for demos: run `./scripts/init_demo.sh --with-secrets-env` to export both `AE_ALLOW_PLAINTEXT_SECRETS=1` and `SOPS_AGE_KEY_FILE` automatically.
 
 VM GPU Fabric Lab
+- Host A libvirt passthrough guest: [Host A Linux GPU Guest](host-a-linux-gpu-guest)
+- Canonical Host A strict-CRI rebuild/start sequence: [Host A Strict-CRI Retest](host-a-strict-cri-retest)
 - Golden image build/verify/transfer: `docs/ops/vm-golden-image-pipeline.md`
 - Variant orchestration and bootstrap: [VM Variant Runbook](vm-variant-runbook)
+  - This is the local QEMU harness. It does not define the Host A passthrough guest with PCI hostdevs.
 - Baseline metrics and throughput gates: `docs/ops/vm-metrics-and-gates.md`
 - Remote GPU VM precursor (A+B, libvirt/QEMU): `docs/ops/gpu-vm-remote-host-validation.md`
 - Primary smoke entrypoint: `make lab-vm-smoke`
@@ -153,6 +156,44 @@ CRI nodes (containerd)
     - `rollout-5-post`
   - Host note for this machine: `k3d` is expected to use `unix:///run/docker-k3d.sock`. If `k3d cluster list` fails with a missing `docker-k3d.sock`, run `sudo systemctl daemon-reload && sudo systemctl restart docker.socket docker.service` before benchmarking the `k3d` lane.
 
+Isolated rollout-tuning experiments
+- Use `make bench-rollout-tuning-experiment` for `cri`, `rootless`, `rootful`, or `k1nd` when evaluating quiet gates or rollout strategy changes.
+- These runs are intentionally non-publishable by default:
+  - labels must contain `+exp+`
+  - outputs live under `state/bench-experiments/<experiment-id>/`
+  - they do not update `combined/combined.csv`, `charts/`, or docs
+  - steady-quiet is disabled by default; set `BENCH_EXPERIMENT_STEADY_QUIET=1` explicitly when you want the extra pre-snapshot gate
+- Example CRI experiment:
+  - `BENCH_EXPERIMENT_STEADY_QUIET=1 BENCH_EXPERIMENT_ROLLOUT_STRATEGY=parallel BENCH_EXPERIMENT_ROLLOUT_MAX_SURGE=0 BENCH_EXPERIMENT_ROLLOUT_MAX_UNAVAILABLE=1 make bench-rollout-tuning-experiment LANE=cri LABEL_BASE="r$(date +%Y%m%d-%H%M)-cri+exp+candidate" EXPERIMENT_ID=cri-policy-exp`
+- Example rootless cross-check:
+  - `BENCH_EXPERIMENT_STEADY_QUIET=1 make bench-rollout-tuning-experiment LANE=rootless LABEL_BASE="r$(date +%Y%m%d-%H%M)-rootless+exp+quiet" EXPERIMENT_ID=rootless-quiet-exp`
+- Review the experiment-local outputs before considering promotion:
+  - `state/bench-experiments/<id>/combined/combined.csv`
+  - `state/bench-experiments/<id>/charts/`
+  - `state/bench-experiments/<id>/reports/audit.txt`
+- CRI rollout-policy candidate verification:
+  - `make bench-cri-rollout-candidate`
+  - The wrapper runs paired CRI experiments under `state/bench-experiments/<group-id>/`:
+    - `baseline-r1..rN`: explicit `parallel` rollout baseline with `BENCH_EXPERIMENT_ROLLOUT_MAX_SURGE=1`, `BENCH_EXPERIMENT_ROLLOUT_MAX_UNAVAILABLE=0`, and `BENCH_EXPERIMENT_STEADY_QUIET=0`
+    - `candidate-r1..rN`: accepted rollout policy with `BENCH_EXPERIMENT_ROLLOUT_STRATEGY=parallel`, `BENCH_EXPERIMENT_ROLLOUT_MAX_SURGE=0`, `BENCH_EXPERIMENT_ROLLOUT_MAX_UNAVAILABLE=1`, and `BENCH_EXPERIMENT_STEADY_QUIET=1`
+  - Candidate group outputs:
+    - `state/bench-experiments/<group-id>/reports/candidate.txt`
+    - `state/bench-experiments/<group-id>/reports/candidate.json`
+  - Current promotion gates used by the helper:
+    - `pods-5` steady-state app drift `<= 3 MiB`
+    - `rollout-5-post` app drift `<= 3 MiB`
+    - `rollout-5-during` app improvement `>= 15 MiB`
+    - `rollout-5-during` CRI overlap reduction `>= 1.0`
+  - These groups remain non-publishable experiment outputs; they do not touch retained baseline artifacts.
+- Retained CRI publish default:
+  - Invoke `./scripts/bench/run_cri_verify.sh` with the accepted rollout-policy publish profile:
+    - `BENCH_CRI_ROLLOUT_STRATEGY=parallel`
+    - `BENCH_CRI_ROLLOUT_MAX_SURGE=0`
+    - `BENCH_CRI_ROLLOUT_MAX_UNAVAILABLE=1`
+    - `BENCH_CRI_STEADY_QUIET=1`
+  - To force the old retained parallel baseline for comparison:
+    - `BENCH_CRI_ROLLOUT_STRATEGY=parallel BENCH_CRI_ROLLOUT_MAX_SURGE=1 BENCH_CRI_ROLLOUT_MAX_UNAVAILABLE=0 BENCH_CRI_STEADY_QUIET=0 BASE="r$(date +%Y%m%d-%H%M)-cri-runc-parallel-verify" RUNS="1 2 3" ./scripts/bench/run_cri_verify.sh`
+
 Export and Validate K8s YAML
 - Hardened export with validation:
   - `python -m ae.cli export-k8s -f specs/examples/echo.yaml --namespace demo --preset web-hardened --ingress-class traefik --service-port 80 --validate -o specs/examples/echo-k8s.yaml`
@@ -169,6 +210,8 @@ Ingress and TLS
 - Environment:
   - AE_TLS_DIR (default: state/tls)
   - AE_CADDY_SITES, AE_CADDY_BIN, AE_CADDY_FILE, AE_CADDY_CONTAINER, AE_CONTAINER_CLI, AE_CADDY_RELOAD_TIMEOUT
+  - AE_CADDY_PREFER_HOST_PORT_UPSTREAMS=1 for external Caddy containers that
+    should route through published host ports instead of workload-network DNS
 
 Ingress validation lanes (CRI, mode-isolated)
 - Preflight before long lanes:
@@ -387,8 +430,8 @@ HA core rolling upgrades (`H5b2a-core-upgrades`)
   - Kubernetes `/version` stays unchanged; the HA upgrade helper uses `/__ae/version`.
 - Upgrade helper surface:
   - Precheck: `PYTHONPATH=src python scripts/dev/ha_core_upgrade.py precheck --metrics-url http://127.0.0.1:9108/metrics`
-  - Per-node plan: `PYTHONPATH=src python scripts/dev/ha_core_upgrade.py node-plan --node-name core-a --expected-version 0.1.3.dev0 --expected-sha <target-sha>`
-  - Cluster verify: `PYTHONPATH=src python scripts/dev/ha_core_upgrade.py cluster-verify --node core-a=http://10.0.0.11:9108,https://10.0.0.11:8445 --node core-b=http://10.0.0.12:9108,https://10.0.0.12:8445 --node core-c=http://10.0.0.13:9108,https://10.0.0.13:8445 --expected-version 0.1.3.dev0 --expected-sha <target-sha>`
+  - Per-node plan: `PYTHONPATH=src python scripts/dev/ha_core_upgrade.py node-plan --node-name core-a --expected-version <target-version> --expected-sha <target-sha>`
+  - Cluster verify: `PYTHONPATH=src python scripts/dev/ha_core_upgrade.py cluster-verify --node core-a=http://10.0.0.11:9108,https://10.0.0.11:8445 --node core-b=http://10.0.0.12:9108,https://10.0.0.12:8445 --node core-c=http://10.0.0.13:9108,https://10.0.0.13:8445 --expected-version <target-version> --expected-sha <target-sha>`
 - Rolling procedure:
   - Run `ha_core_upgrade.py precheck` before touching any node. It validates one visible leader, controller authority health, shared etcd/NATS reachability, and transport backlog/route-ack thresholds.
   - For each follower node:
@@ -471,9 +514,9 @@ HA edge transport upgrades (`H5b2c-edge-transport-upgrades`)
   - Precheck:
     - `PYTHONPATH=src python scripts/dev/ha_edge_transport.py precheck --site sea=http://10.0.1.21:8223 --controller-metrics-url http://10.0.0.11:9108/metrics --expected-gateway edge-a --expected-gateway edge-b`
   - Per-gateway plan:
-    - `PYTHONPATH=src python scripts/dev/ha_edge_transport.py gateway-plan --site-id sea --gateway-node edge-a --controller-metrics-url http://10.0.0.11:9108/metrics --expected-version 0.1.3.dev0 --expected-sha <target-sha>`
+    - `PYTHONPATH=src python scripts/dev/ha_edge_transport.py gateway-plan --site-id sea --gateway-node edge-a --controller-metrics-url http://10.0.0.11:9108/metrics --expected-version <target-version> --expected-sha <target-sha>`
   - Site verify:
-    - `PYTHONPATH=src python scripts/dev/ha_edge_transport.py site-verify --site sea=http://10.0.1.21:8223 --controller-metrics-url http://10.0.0.11:9108/metrics --expected-gateway edge-a --expected-gateway edge-b --expected-edge-version <target-version> --expected-edge-commit <target-commit> --expected-gateway-version 0.1.3.dev0 --expected-gateway-sha <target-sha> --require-gateway-converged`
+    - `PYTHONPATH=src python scripts/dev/ha_edge_transport.py site-verify --site sea=http://10.0.1.21:8223 --controller-metrics-url http://10.0.0.11:9108/metrics --expected-gateway edge-a --expected-gateway edge-b --expected-edge-version <target-version> --expected-edge-commit <target-commit> --expected-gateway-version <target-version> --expected-gateway-sha <target-sha> --require-gateway-converged`
   - Leader plan:
     - `PYTHONPATH=src python scripts/dev/ha_edge_transport.py leader-plan --site-id sea --monitor-url http://10.0.1.21:8223 --controller-metrics-url http://10.0.0.11:9108/metrics --expected-version <target-version> --expected-commit <target-commit>`
   - Leader replacement plan:
@@ -546,6 +589,10 @@ HA closeout (`H5c-ha-closeout`)
 Release notes quick links
 - Compatibility matrix: [API Shim Compatibility Matrix](apishim-compatibility-matrix) (uploaded with releases)
 - OpenAPI artifacts: `/openapi/v2` and `/openapi/v3` are exported during release and attached as `openapi-schemas`.
+- OCI role images: releases now attach `k1s-core`, `k1s-core-node`, `k1s-edge-core`, and `k1s-edge-node` as linux/amd64 `*.oci.tar` archives plus `oci-image-metadata` (`SHA256SUMS` + alias manifest).
+- Role alias contract: these release images are single-role runtimes, not full profile appliances.
+- Podman import: `podman load -i k1s-core-<tag>-linux-amd64.oci.tar`
+- Docker import: `skopeo copy oci-archive:k1s-core-<tag>-linux-amd64.oci.tar docker-daemon:k1s/k1s-core:<tag>`
 
 Observability
 - Controller dashboard/API: `http://127.0.0.1:9108` when `--metrics-port` is set.
