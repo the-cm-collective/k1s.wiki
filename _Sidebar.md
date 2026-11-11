@@ -14,12 +14,17 @@
 
 ## Reference
 - [k1s Architecture and Technical Reference](architecture)
+- [k1s CLI Reference](k1s-cli)
+- [Installed Profile Contracts](profile-lifecycle)
+- [Public Contract Inventory](public-contracts)
 - [ae Engineering Documentation Index](ae-engineering)
 - [Inference Fabric](inference-fabric)
+- [Fabric Phase Assurance](fabric-phase-assurance)
 - [AI Max+ 395 Hardware Baseline](ai-max-395-hardware-baseline)
 - [Nvidia Development Baseline](nvidia-development-baseline)
 - [API Shim Roadmap](apishim-roadmap)
 - [CRI containerd](cri-containerd)
+- [Isolated K1s v1 qualification capsule](q1-isolated-qualification)
 - [HTTP API](http-api)
 - [API Shim](api-shim)
 - [Ingress](ingress)

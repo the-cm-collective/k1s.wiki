@@ -68,6 +68,279 @@ Forward mapping:
 
 `InferenceCellSet` is a template-and-scale wrapper around repeated `InferenceCell` creation.
 
+### AI Max Edge Cell Contract
+
+The opt-in `cellContract.profile: ai-max-edge-cell-v1` surface represents the
+public contract for the first AI Max edge-cell shape. It validates:
+
+- exactly four total members
+- exactly one `gateway` member and three `cell-node` members
+- all four members remain compute eligible
+- optional gateway capacity reservation with `gatewayReservedGpuFraction`
+- disconnected-operation intent under `cellContract.autonomy`
+- LAN-local gateway discovery intent under `cellContract.gatewayDiscovery`
+- NixOS installer signing and boot assurance intent under
+  `cellContract.installer`
+- application-neutral AI governance evidence intent under
+  `cellContract.governanceEvidence`
+
+The autonomy block is intentionally declarative in the current repo. It gives
+simulators, manifest validators, and later controller work stable names for the
+edge behavior without claiming full runtime enforcement today:
+
+```yaml
+cellContract:
+  profile: ai-max-edge-cell-v1
+  gatewayReservedGpuFraction: 0.25
+  autonomy:
+    connectedMode: normal-connected
+    coreLinkUnavailableMode: degraded-local-only
+    reconnectMode: reconcile-on-restore
+    coreLinkUptimeThresholdPct: 80
+  gatewayDiscovery:
+    mode: lan-local
+    fabricCellCount: 4
+    lanScope: floor-a
+    gatewayPeerIds:
+      - gateway-cell-b
+      - gateway-cell-c
+      - gateway-cell-d
+  installer:
+    profile: nixos-ai-max-edge-cell-installer-v1
+    image: nixos-ai-max-edge-cell-installer
+    signedBy: k1s-core-root-of-trust
+    artifact:
+      name: nixos-ai-max-edge-cell-installer
+      profile: nixos-ai-max-edge-cell-installer-v1
+      image: nixos-ai-max-edge-cell-installer
+      version: stage7-local
+      artifactDigest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+      manifestDigest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+      pathCoverage:
+        - gateway
+        - cell-node
+      provenance:
+        builder: k1s-public-stage7-local-simulator
+        sourceRevision: public-dev-stage7
+        createdAt: "2026-06-25T00:00:00Z"
+    signature:
+      algorithm: k1s-local-sim-ed25519-sha256
+      signingKeyId: k1s-core-root-of-trust
+      signedDigest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+      signature: k1s-sim-signature:3333333333333333333333333333333333333333333333333333333333333333
+    roleScaffolds:
+      - role: gateway
+        moduleRef: nixos/modules/ai-max/installer/gateway.nix
+        configRef: nixos/configs/ai-max/gateway-installed-system.nix
+        derivedFromManifestDigest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+        postInstall:
+          autoBoot: enabled
+          connectTarget: core
+          usbDevicePolicy: signed-only
+          displayMode: telemetry
+      - role: cell-node
+        moduleRef: nixos/modules/ai-max/installer/cell-node.nix
+        configRef: nixos/configs/ai-max/cell-node-installed-system.nix
+        derivedFromManifestDigest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+        postInstall:
+          autoBoot: enabled
+          connectTarget: gateway
+          usbDevicePolicy: limited
+          displayMode: connect-monitor-to-gateway
+    bootEvidence:
+      - nodeId: gateway-1
+        role: gateway
+        installerProfile: nixos-ai-max-edge-cell-installer-v1
+        installerImage: nixos-ai-max-edge-cell-installer
+        artifactDigest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+        manifestDigest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+        bootMeasurementDigest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        signingKeyId: k1s-core-root-of-trust
+        verifierTrustRoot: k1s-core-root-of-trust
+        nonce: k1s-stage9-nonce-gateway
+        createdAt: "2026-06-25T00:00:00Z"
+        verification:
+          status: verified
+          verifier: k1s-local-boot-evidence-verifier-v1
+          trustRoot: k1s-core-root-of-trust
+          failureReasons: []
+      - nodeId: cell-node-1
+        role: cell-node
+        installerProfile: nixos-ai-max-edge-cell-installer-v1
+        installerImage: nixos-ai-max-edge-cell-installer
+        artifactDigest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+        manifestDigest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+        bootMeasurementDigest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+        signingKeyId: k1s-core-root-of-trust
+        verifierTrustRoot: k1s-core-root-of-trust
+        nonce: k1s-stage9-nonce-cell-node
+        createdAt: "2026-06-25T00:00:00Z"
+        verification:
+          status: verified
+          verifier: k1s-local-boot-evidence-verifier-v1
+          trustRoot: k1s-core-root-of-trust
+          failureReasons: []
+    assurance:
+      secureImageValidation: enabled
+      bootValidation: measured-verified
+      tamperDetection: enabled
+      validationFailureAction: disable-quarantine
+      coreAlerting: when-connected
+    installPaths:
+      - path: gateway
+        postInstall:
+          autoBoot: enabled
+          connectTarget: core
+          usbDevicePolicy: signed-only
+          displayMode: telemetry
+      - path: cell-node
+        postInstall:
+          autoBoot: enabled
+          connectTarget: gateway
+          usbDevicePolicy: limited
+          displayMode: connect-monitor-to-gateway
+  governanceEvidence:
+    useCase: multilingual-translation-validation
+    readiness: governance-evidence-ready
+    datasetCard:
+      datasetId: multilingual-demo-v1
+      name: Multilingual translation validation corpus
+      languages: [lang-a, lang-b, en]
+      domain: local-validation
+      dataResidency: operator-selected-local-region
+      classification: synthetic-demo
+      consentLawfulBasis: placeholder-consent-lawful-basis
+      retentionDeletionMarker: stage15-retention-delete-marker
+    modelCard:
+      modelId: multilingual-translation-stage15
+      name: Multilingual translation validation model
+      version: stage15-local-v1
+      task: translation
+      languages: [lang-a, lang-b, en]
+      baseModelRef: models/llama:stage11-local
+      artifactRef: models/multilingual-translation:stage15-local
+      owner: k1s-public-ai-governance
+      operator: k1s-edge-operator
+    evalReport:
+      benchmarkRef: benchmarks/multilingual-translation-stage15
+      evalSetRef: evalsets/multilingual-translation-local-v1
+      metrics:
+        chrf: 0.62
+        semantic_adequacy: 0.81
+        toxicity_pass_rate: 0.99
+      approvalThreshold: 0.8
+      passed: true
+      localDomainNote: synthetic local-domain simulation only
+    riskAssessment:
+      riskLevel: medium
+      humanOversight: true
+      biasNote: bias review required for every configured language and domain
+      fairnessNote: fairness checks tracked by language and domain
+      securityNote: prompt and data handling reviewed locally
+      mitigationStatus: mitigations-documented
+    approvalRecord:
+      approverRole: ai-governance-reviewer
+      approvedAt: "2026-06-25T00:00:00Z"
+      releaseGate: stage15-governance-evidence-ready
+      rollbackRef: rollback/multilingual-translation-stage15
+    rollbackRecord:
+      trigger: quality-regression-or-governance-review
+      previousVersion: stage14-local-v0
+      evidenceMarker: stage15-rollback-evidence-marker
+```
+
+Current implementation:
+
+- validates the contract shape and accepted autonomy mode names
+- validates LAN-local discovery mode names and fabric cell counts of `1`, `2`,
+  `4`, or `8`
+- requires peer gateway IDs to match the requested fabric cell count
+- validates that the AI Max cell uses one installer profile/image with exactly
+  two install paths: `gateway` and `cell-node`
+- requires the installer contract to be signed by the k1s core root of trust
+  and to declare enabled secure image validation, measured/verified boot intent,
+  tamper detection, disable/quarantine response, and connected-core alerting
+- validates a local Stage 7 installer artifact signing envelope with
+  deterministic artifact and manifest digests, root-of-trust signing key ID,
+  simulation signature, provenance fields, and path coverage for both installer
+  roles
+- validates a local Stage 8 NixOS role scaffold for the single installer image,
+  including exactly one `gateway` and one `cell-node` installed-system intent,
+  non-empty module/config references, derivation from the signed Stage 7
+  manifest digest, and role-specific post-install services
+- validates a local Stage 9 boot evidence verifier scaffold for gateway and
+  cell-node roles, including installer profile/image, artifact and manifest
+  digests, simulated boot measurement digest, trust root, nonce, timestamp, and
+  verified result
+- enforces local Stage 10 boot assurance semantics during stage placement when
+  member-level `bootAssurance` is present: verified members remain schedulable,
+  while failed, tampered, or unverified members are marked quarantined, excluded
+  from placement capacity, and reported with deterministic failure reasons and
+  alert state
+- provides a Stage 11 local autonomy state machine for AI Max edge cells,
+  transitioning through `connected`, `core-link-unavailable`,
+  `degraded-local-only`, `reconciling`, and `reconciled` with deterministic
+  gateway cache intent and transition traces
+- validates a Stage 15 local AI governance evidence bundle, including
+  dataset/model cards, evaluation metrics and thresholds, risk assessment,
+  approval gate, and rollback/retirement marker
+- validates post-install posture for gateway and cell-node paths, including
+  auto-boot, role-specific connect targets, constrained USB policy, and display
+  mode
+- constrains `coreLinkUptimeThresholdPct` to `0..80`
+- keeps the gateway compute eligible while letting reservation affect placement planning
+
+Planned runtime mapping:
+
+- `normal-connected` means normal controller/core connectivity is available
+- `degraded-local-only` means edge-local services should continue when core or
+  internet connectivity is unavailable
+- `reconcile-on-restore` means local state should reconcile when core
+  connectivity returns, rather than being discarded
+- `lan-local` means gateway discovery is scoped to one physical LAN or lab LAN
+  simulator namespace
+- `fabricCellCount` counts four-node cells, not individual nodes; a value of
+  `4` represents sixteen compute-eligible members across four cells
+- `nixos-ai-max-edge-cell-installer-v1` describes a single NixOS installer
+  image that supports gateway and cell-node install paths
+- `artifactDigest`, `manifestDigest`, and `signature` are Stage 7 local
+  signing-envelope scaffold fields. They make verification behavior executable
+  in manifest tests; they are not a real ISO build or production signature.
+- `roleScaffolds` is the Stage 8 role-scaffold-ready surface. It describes the
+  NixOS module/config intent that the single signed installer would use to
+  produce gateway and cell-node installed systems.
+- `bootEvidence` is the Stage 9 local verifier surface. It makes the boot
+  evidence acceptance/rejection contract executable in unit tests without
+  claiming real TPM quote, Secure Boot event log, or hardware attestation
+  verification.
+- member-level `bootAssurance` is the Stage 10 local enforcement surface. It
+  lets unit tests represent verified/schedulable nodes and quarantined
+  failed/tampered/unverified nodes, and the stage planner excludes quarantined
+  members from simulated placement capacity.
+- the autonomy state machine is the Stage 11 state-machine-ready surface. It
+  turns the declarative autonomy names into deterministic local transitions and
+  cache state, but does not run an outage/probe drill.
+- `governanceEvidence` is the Stage 15 governance-evidence-ready surface. It
+  makes dataset/model/eval/risk/approval/rollback evidence executable in local
+  tests using application-neutral fixture data. It is not a legal compliance
+  determination, external approval workflow, production audit store, or model
+  governance platform.
+- `secureImageValidation`, `bootValidation`, `tamperDetection`,
+  `validationFailureAction`, and `coreAlerting` are declarative assurance
+  requirements for later installer, TPM/Secure Boot, attestation, and alerting
+  enforcement
+
+This is contract-level behavior only. It does not yet implement disconnected
+gateway execution, local service failover, live LAN discovery, multi-cell
+routing, post-reconnect state replay, actual ISO build/signing, TPM/Secure Boot
+enforcement, attestation verification, USB policy enforcement, real key custody,
+production ISO signing, real NixOS image realization, TPM quote verification,
+Secure Boot event log verification, hardware attestation, real kubelet/node
+admission control, TPM-backed enforcement, Stage 12 outage/probe drills, or
+hardened alert transport. Stage 15 also does not complete legal compliance,
+consent verification, data protection review, external governance integration,
+or production release approval.
+
 ## Controller Lifecycle
 
 The controller runs a fixed phase machine:
